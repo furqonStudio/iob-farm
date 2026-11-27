@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Palet: hijau daun tua + tanah liat, netral kehijauan. */
+:root {
+  --bg: #f6f7f3;
+  --surface: #ffffff;
+  --surface-2: #eef1ea;
+  --fg: #1d2419;
+  --muted: #5f6b58;
+  --line: #d9dfd2;
+  --accent: #2f6b3a;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3efe2;
+  --clay: #a5592f;
+  --ok: #2f7a3e;
+  --warn: #a36a00;
+  --bad: #b3362d;
+  --info: #2d5f8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12160f;
+    --surface: #1a2016;
+    --surface-2: #222a1d;
+    --fg: #e7ece1;
+    --muted: #9aa691;
+    --line: #313b2b;
+    --accent: #7fbf7f;
+    --accent-fg: #0f150c;
+    --accent-soft: #243422;
+    --clay: #e09a6c;
+    --ok: #7fcf8b;
+    --warn: #e7b04b;
+    --bad: #f08a80;
+    --info: #86b6e0;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-clay: var(--clay);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-head), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+@layer components {
+  .card { @apply rounded-lg border border-line bg-surface; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-fg hover:bg-surface-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent; }
+  .btn-primary { @apply border-accent bg-accent text-accent-fg hover:opacity-90 hover:bg-accent; }
+  .btn-danger { @apply border-bad text-bad; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+  .input { @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-muted focus:outline-2 focus:outline-accent; }
+  .label { @apply mb-1 block text-xs font-medium tracking-wide text-muted uppercase; }
+  .h1 { @apply font-display text-2xl font-semibold tracking-tight text-balance; }
+  .h2 { @apply font-display text-lg font-semibold tracking-tight; }
+  .table-wrap { @apply overflow-x-auto rounded-lg border border-line bg-surface; }
+  .tbl { @apply w-full text-sm tabular-nums; }
+  .tbl th { @apply border-b border-line bg-surface-2 px-3 py-2 text-left text-xs font-medium tracking-wide whitespace-nowrap text-muted uppercase; }
+  .tbl td { @apply border-b border-line px-3 py-2 align-top; }
+  .tbl tr:last-child td { @apply border-b-0; }
+  .belum { @apply text-xs italic text-warn; }
+  .pill { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+}
