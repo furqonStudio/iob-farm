@@ -1,13 +1,12 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { schema as s } from "@/db";
 import { insertAudited, logAudit, updateVersioned, type Conn } from "./data";
 import { UserError } from "./format";
 import type { Session } from "./session";
 import { alokasiFefo } from "./domain";
+import { putFile, storageReady } from "./storage";
 
 export async function tanamKeBedeng(
   conn: Conn,
@@ -112,21 +111,21 @@ export async function catatPanen(
   });
 }
 
-const UPLOAD_DIR = () => path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? "storage/uploads");
 const MIME_OK = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 
 export async function simpanFoto(conn: Conn, sess: Session, files: File[], link: { panenId?: number; laporanId?: number }) {
   const out: number[] = [];
-  for (const f of files) {
-    if (!f || f.size === 0) continue;
+  const nyata = files.filter((f) => f && f.size > 0);
+  if (nyata.length === 0) return out;
+  const belumSiap = storageReady();
+  if (belumSiap) throw new UserError(belumSiap);
+  for (const f of nyata) {
     if (!MIME_OK.includes(f.type)) throw new UserError("Foto harus berformat JPG, PNG, WEBP, atau HEIC.");
     if (f.size > 12 * 1024 * 1024) throw new UserError("Ukuran foto maksimal 12 MB.");
     const bulan = new Date().toISOString().slice(0, 7);
-    const dir = path.join(UPLOAD_DIR(), bulan);
-    await mkdir(dir, { recursive: true });
     const ext = f.type.split("/")[1].replace("jpeg", "jpg");
-    const rel = path.join(bulan, `${randomUUID()}.${ext}`);
-    await writeFile(path.join(UPLOAD_DIR(), rel), Buffer.from(await f.arrayBuffer()));
+    const rel = `${bulan}/${randomUUID()}.${ext}`;
+    await putFile(rel, Buffer.from(await f.arrayBuffer()), f.type);
     const [row] = await conn
       .insert(s.foto)
       .values({ path: rel, mime: f.type, panenId: link.panenId ?? null, laporanId: link.laporanId ?? null, uploadedBy: sess.uid })
@@ -135,7 +134,6 @@ export async function simpanFoto(conn: Conn, sess: Session, files: File[], link:
   }
   return out;
 }
-export const fotoPath = (rel: string) => path.join(UPLOAD_DIR(), rel);
 
 /** Keluarkan benih dari stok dengan urutan FEFO; mencatat mutasi per batch. */
 export async function pakaiBenihFefo(

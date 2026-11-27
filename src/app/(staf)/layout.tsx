@@ -1,4 +1,5 @@
 import { Nav } from "@/components/Nav";
+import { DemoBanner } from "@/components/DemoBanner";
 import { requireStaff } from "@/lib/auth";
 import { requireConsent } from "@/lib/consent";
 import { jumlahLaporanMenunggu } from "@/lib/queries";
@@ -24,7 +25,10 @@ export default async function StafLayout({ children }: { children: React.ReactNo
   return (
     <div className="lg:flex">
       <Nav items={items} user={{ nama: s.nama, role: s.role }} />
-      <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
+      <div className="min-w-0 flex-1">
+        <DemoBanner />
+        <main className="px-4 py-6 lg:px-8">{children}</main>
+      </div>
     </div>
   );
 }

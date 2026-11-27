@@ -4,11 +4,14 @@ import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema as s } from "@/db";
-import { COOKIE, signSession } from "@/lib/session";
+import { COOKIE, sessionSecretMissing, signSession } from "@/lib/session";
 import { getSession } from "@/lib/auth";
 import { logAudit } from "@/lib/data";
 
 export async function login(_: unknown, fd: FormData): Promise<{ error?: string } | null> {
+  if (sessionSecretMissing()) {
+    return { error: "Server belum dikonfigurasi: SESSION_SECRET belum diisi (minimal 32 karakter). Hubungi admin." };
+  }
   const username = String(fd.get("username") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
   const db = await getDb();

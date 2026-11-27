@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
 import { requireSession } from "@/lib/auth";
 import { requireConsent } from "@/lib/consent";
+import { DemoBanner } from "@/components/DemoBanner";
 
 export default async function MitraLayout({ children }: { children: React.ReactNode }) {
   const sess = await requireSession(["mitra"]);
@@ -17,6 +18,7 @@ export default async function MitraLayout({ children }: { children: React.ReactN
         </div>
         <form action="/logout" method="post"><button className="btn btn-sm">Keluar</button></form>
       </header>
+      <DemoBanner />
       <main className="px-4 py-5">{children}</main>
     </div>
   );

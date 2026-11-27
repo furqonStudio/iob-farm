@@ -19,6 +19,35 @@ Untuk produksi, isi `DATABASE_URL` dengan PostgreSQL sungguhan, lalu `pnpm db:mi
 
 Akun contoh: `admin / admin12345`, `staf / staf12345`, `mitra1 / mitra12345`. Ganti atau nonaktifkan sebelum dipakai sungguhan. `pnpm db:seed --force` mengosongkan database dan mengisi ulang data contoh.
 
+## Deploy ke Vercel
+
+### Mode demo (tanpa database)
+
+Deploy saja tanpa environment variable apa pun. Jika `DATABASE_URL` kosong, aplikasi berjalan dalam **mode demo**:
+Postgres di memori yang otomatis diisi data contoh saat server menyala, banner "Mode demo" di setiap halaman, dan akun contoh ditampilkan di halaman login.
+Semua perubahan (dan foto yang diunggah, disimpan di `/tmp`) **hilang saat Vercel memulai ulang server**, dan tiap instance server punya datanya sendiri. Gunakan hanya untuk mencoba atau presentasi.
+
+Batas Vercel: unggahan per permintaan maksimal ±4,5 MB, jadi foto timbang dari ponsel sebaiknya tidak beresolusi penuh.
+
+### Produksi (data permanen)
+
+Untuk data sungguhan, tiga hal ini wajib:
+
+1. **Database Postgres.** Paling mudah: Vercel → Storage / Marketplace → **Neon** → hubungkan ke project. `DATABASE_URL` otomatis terisi. Bisa juga Postgres lain (Supabase, server sendiri).
+2. **Environment Variables** di Vercel (Settings → Environment Variables):
+   - `DATABASE_URL` — dari langkah 1
+   - `SESSION_SECRET` — string acak ≥32 karakter (`openssl rand -hex 32`)
+   - `TZ=Asia/Makassar`
+   - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (dan `S3_ENDPOINT` untuk Cloudflare R2 / S3-kompatibel) — untuk foto timbang
+3. **Isi skema & akun admin** dari komputer Anda, sekali saja (dan setiap ada migrasi baru):
+   ```bash
+   DATABASE_URL="postgres://..." pnpm db:migrate
+   DATABASE_URL="postgres://..." pnpm db:admin admin "kata-sandi-kuat" "Nama Admin"
+   ```
+   Data contoh hanya untuk database uji: `DATABASE_URL=... pnpm db:seed --demo`.
+
+Setelah env diubah, lakukan **Redeploy** di Vercel. Begitu `DATABASE_URL` diisi, mode demo mati dan `SESSION_SECRET` menjadi wajib (tanpanya login menampilkan pesan konfigurasi).
+
 ## Pemetaan kebutuhan → fitur
 
 | Kebutuhan | Di aplikasi |
@@ -58,7 +87,7 @@ scripts/                migrasi & data contoh
 storage/                PGlite + foto (lokal; jangan di-commit)
 ```
 
-Foto disimpan di `UPLOAD_DIR` (default `storage/uploads`) dan hanya bisa dibuka lewat `/api/foto/:id` setelah login; mitra hanya bisa membuka foto kebunnya sendiri. Untuk produksi multi-server, pindahkan ke object storage (mis. S3).
+Foto disimpan di S3 bila `S3_BUCKET` diisi (wajib di Vercel), selain itu di `UPLOAD_DIR` lokal. Foto selalu privat: hanya bisa dibuka lewat `/api/foto/:id` setelah login, dan mitra hanya bisa membuka foto kebunnya sendiri.
 
 ## Belum dikerjakan (fase berikutnya)
 

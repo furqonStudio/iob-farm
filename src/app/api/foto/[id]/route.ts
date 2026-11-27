@@ -1,8 +1,7 @@
 import { eq } from "drizzle-orm";
-import { readFile } from "node:fs/promises";
 import { getDb, schema as s } from "@/db";
 import { getSession } from "@/lib/auth";
-import { fotoPath } from "@/lib/ops";
+import { getFile } from "@/lib/storage";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const sess = await getSession();
@@ -24,8 +23,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     if (kebunId !== sess.kebunId) return new Response("Tidak diizinkan", { status: 403 });
   }
   try {
-    const buf = await readFile(fotoPath(f.path));
-    return new Response(new Uint8Array(buf), { headers: { "Content-Type": f.mime, "Cache-Control": "private, max-age=86400" } });
+    const buf = await getFile(f.path);
+    return new Response(buf as BodyInit, { headers: { "Content-Type": f.mime, "Cache-Control": "private, max-age=86400" } });
   } catch {
     return new Response("Berkas foto hilang", { status: 410 });
   }
