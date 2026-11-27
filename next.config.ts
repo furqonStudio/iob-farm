@@ -5,9 +5,10 @@ process.env.TZ ??= "Asia/Makassar";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
-  // File migrasi & berkas WASM PGlite dibaca saat runtime, jadi harus ikut dibundel di Vercel.
+  // File migrasi dibaca saat runtime, jadi harus ikut dibundel di Vercel.
+  // Jangan tambahkan path node_modules di sini: dengan pnpm itu symlink dan ditolak Vercel.
   outputFileTracingIncludes: {
-    "/**": ["./drizzle/**/*", "./node_modules/@electric-sql/pglite/dist/**/*"],
+    "/**": ["./drizzle/**/*"],
   },
   experimental: { serverActions: { bodySizeLimit: "15mb" } },
 };
